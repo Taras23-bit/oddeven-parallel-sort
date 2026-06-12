@@ -1,0 +1,28 @@
+services:
+  # Наскрізний прогін: сортування 1 000 000 елементів на 4 процесах
+  oddeven:
+    build: .
+    environment:
+      - OMPI_ALLOW_RUN_AS_ROOT=1
+      - OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1
+    command: >
+      mpirun --oversubscribe -np ${NP:-4}
+      python src/oddeven_sort.py --size ${SIZE:-1000000} --check
+
+  # Бенчмарк speedup/efficiency: docker compose run --rm bench
+  bench:
+    build: .
+    environment:
+      - OMPI_ALLOW_RUN_AS_ROOT=1
+      - OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1
+      - SIZE=${SIZE:-2000000}
+      - PROCS=${PROCS:-1 2 4 8}
+    command: bash scripts/bench.sh
+
+  # Юніт-тести: docker compose run --rm tests
+  tests:
+    build: .
+    environment:
+      - OMPI_ALLOW_RUN_AS_ROOT=1
+      - OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1
+    command: pytest -v
